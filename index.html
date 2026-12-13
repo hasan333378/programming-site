@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8bbaf0">
+<title>برنامه نویسی</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+html,body {
+    margin:0;
+    min-height:100%;
+    font-family:Tahoma,Arial,sans-serif;
+}
+body {
+    min-height:100vh;
+    overflow-x:hidden;
+    color:#29204d;
+    background:linear-gradient(135deg,#63c9f2,#91d5f5,#b9c3f3,#cdb5eb);
+    transition:background .35s,color .35s;
+}
+body.dark {
+    color:#f4edff;
+    background:linear-gradient(135deg,#101d42,#292052,#43264f);
+}
+button {
+    font-family:inherit;
+    cursor:pointer;
+}
+.site-header {
+    position:relative;
+    z-index:2;
+    padding:25px 65px 0;
+    text-align:center;
+}
+h1 {
+    margin:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:13px;
+    color:#33236e;
+    font-size:clamp(24px,5vw,38px);
+    font-weight:800;
+    text-shadow:0 2px 3px #ffffff80;
+}
+body.dark h1 {color:#e7d8ff;}
+.diamond {width:40px;height:40px;flex-shrink:0;overflow:visible;transform:perspective(180px) rotateX(18deg);}
+
+.menu-toggle {
+    position:fixed;
+    top:12px;
+    right:12px;
+    width:42px;
+    height:42px;
+    border:0;
+    background:transparent;
+    z-index:1002;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.menu-toggle svg {width:30px;height:30px;}
+
+.site-menu {
+    position:fixed;
+    top:0;
+    right:0;
+    width:min(300px,82vw);
+    height:100vh;
+    padding:75px 18px 25px;
+    background:linear-gradient(145deg,#fff0d9,#d9f3dc);
+    box-shadow:-5px 0 22px #24154a30;
+    z-index:1001;
+    transform:translateX(110%);
+    transition:transform .3s ease;
+    overflow:hidden;
+}
+.site-menu.open {transform:translateX(0);}
+body.dark .site-menu {
+    background:linear-gradient(145deg,#302448,#173b3c);
+}
+.theme-option,.language-open,.language-back {
+    width:100%;
+    padding:13px 15px;
+    margin-bottom:12px;
+    border:0;
+    border-radius:12px;
+    background:#f4a34d;
+    color:#302047;
+    font-size:16px;
+    text-align:right;
+}
+.language-open {background:#72bd79;}
+.language-panel {
+    display:none;
+    position:absolute;
+    inset:0;
+    z-index:20;
+    overflow-y:auto;
+    padding:75px 15px 24px;
+    background:radial-gradient(circle at top,#fff4d8,transparent 55%),
+               linear-gradient(145deg,#e6d9fa,#d6f0dc);
+}
+.language-panel.open {display:block;}
+body.dark .language-panel {
+    background:radial-gradient(circle at top,#493b65,transparent 55%),
+               linear-gradient(145deg,#20264b,#173b3c);
+}
+.language-panel h2 {
+    margin:0 0 20px;
+    font-size:21px;
+    text-align:center;
+}
+.language-list {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+}
+.language-choice {
+    border:1px solid #8769a8;
+    border-radius:10px;
+    padding:11px 6px;
+    background:#ffffffc9;
+    color:#302047;
+    font-size:14px;
+}
+body.dark .language-choice {
+    background:#ffffff18;
+    color:white;
+    border-color:#9c8ac5;
+}
+.language-choice.selected {
+    outline:2px solid #398a55;
+    background:#bce8c5;
+    color:#173d25;
+}
+.language-back {
+    margin-top:20px;
+    background:#e6a1cb;
+    text-align:center;
+}
+.page-divider {
+    margin:32px auto 0;
+    width:90%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.page-divider svg {
+    width:100%;
+    height:70px;
+    overflow:visible;
+}
+.vine-base {
+    fill:none;
+    stroke:#7653A8;
+    stroke-width:2;
+    stroke-linecap:round;
+}
+.vine-stem {
+    fill:none;
+    stroke:#287A3D;
+    stroke-width:3;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+.vine-leaves {
+    fill:#58A85B;
+    stroke:#246B36;
+    stroke-width:1.2;
+    stroke-linejoin:round;
+}
+.vine-flowers {
+    fill:#F2A5D0;
+    stroke:#A64D85;
+    stroke-width:1;
+}
+.vine-center {
+    fill:#FFD45C;
+    stroke:#D99A27;
+}
+.vine-divider.vine-animated .vine-stem,
+.vine-divider.vine-animated .vine-leaves {
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:vineOrbit 3s ease-in-out infinite;
+}
+.vine-divider.vine-animated .vine-flowers {
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:flowerOrbit 3s ease-in-out infinite;
+}
+@keyframes vineOrbit {
+    0%,100% {transform:translateY(0) scaleY(1);}
+    25% {transform:translateY(-7px) scaleY(.82);}
+    50% {transform:translateY(0) scaleY(1);}
+    75% {transform:translateY(7px) scaleY(.82);}
+}
+@keyframes flowerOrbit {
+    0%,100% {transform:translateY(0);}
+    25% {transform:translateY(-7px);}
+    50% {transform:translateY(0);}
+    75% {transform:translateY(7px);}
+}
+.page-halves {
+    width:90%;
+    height:calc(100vh - 150px);
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+}
+.page-half {flex:1;min-height:0;}
+
+/* افکت آتش متحرک جایگزین GIF اصلی */
+.fire-edge {
+    position:fixed;
+    z-index:1000;
+    pointer-events:none;
+    overflow:hidden;
+}
+.fire-edge::before,.fire-edge::after {
+    content:"";
+    position:absolute;
+    inset:-15px;
+    background:
+      radial-gradient(ellipse at 10% 100%,#ffed68 0 8%,transparent 35%),
+      radial-gradient(ellipse at 30% 100%,#ff8b16 0 16%,transparent 42%),
+      radial-gradient(ellipse at 55% 100%,#ff4c12 0 15%,transparent 43%),
+      radial-gradient(ellipse at 80% 100%,#ffd34b 0 12%,transparent 40%);
+    background-size:90px 35px,120px 38px,105px 34px,100px 36px;
+    background-position:0 0,25px 0,55px 0,75px 0;
+    background-repeat:repeat-x;
+    animation:fireMove .8s ease-in-out infinite alternate;
+    filter:drop-shadow(0 0 5px #ff6b0b);
+}
+.fire-edge::after {
+    opacity:.7;
+    animation-delay:-.4s;
+    transform:scaleY(.75);
+}
+.fire-top {
+    top:0;left:0;width:100%;height:24px;
+}
+.fire-bottom {
+    bottom:0;left:0;width:100%;height:24px;
+    transform:rotate(180deg);
+}
+.fire-left {
+    top:0;left:0;width:20px;height:100%;
+    transform:rotate(-90deg) translateX(-100%);
+    transform-origin:top left;
+    width:100vh;height:20px;
+}
+.fire-right {
+    top:0;right:0;width:20px;height:100%;
+    transform:rotate(90deg) translateY(-100%);
+    transform-origin:top right;
+    width:100vh;height:20px;
+}
+@keyframes fireMove {
+    from {background-position:0 0,25px 0,55px 0,75px 0;}
+    to {background-position:15px -5px,5px 3px,70px -4px,55px 2px;}
+}
+
+.fire-frame {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: fill;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+@media(max-width:480px) {
+    .site-header {padding-top:25px;}
+    .page-divider {margin-top:26px;}
+    .page-divider svg {height:58px;}
+}
+
+/* اصلاح نهایی قاب آتش GIF */
+.fire-edge {
+    position: fixed !important;
+    display: block !important;
+    z-index: 1000 !important;
+    pointer-events: none !important;
+    background-image: url("Orange-original.gif") !important;
+    background-repeat: no-repeat !important;
+}
+.fire-edge::before,
+.fire-edge::after {
+    display: none !important;
+    content: none !important;
+}
+.fire-top,
+.fire-bottom {
+    left: 0 !important;
+    width: 100vw !important;
+    height: 30px !important;
+    background-size: 100vw auto !important;
+    background-position: center bottom !important;
+}
+.fire-top { top: 0 !important; }
+.fire-bottom {
+    bottom: 0 !important;
+    transform: rotate(180deg) !important;
+}
+.fire-left,
+.fire-right {
+    width: 100vh !important;
+    height: 30px !important;
+    background-size: 100vh auto !important;
+    background-position: center bottom !important;
+}
+.fire-left {
+    top: 0 !important;
+    left: 30px !important;
+    transform-origin: top left !important;
+    transform: rotate(90deg) !important;
+}
+.fire-right {
+    top: 100vh !important;
+    left: calc(100vw - 30px) !important;
+    transform-origin: top left !important;
+    transform: rotate(-90deg) !important;
+}
+
+
+/* قاب ویدئویی آتش */
+.fire-video {
+    position: fixed !important;
+    display: block !important;
+    z-index: 1000 !important;
+    pointer-events: none !important;
+    object-fit: cover !important;
+    object-position: bottom center !important;
+    mix-blend-mode: screen;
+}
+.fire-video.fire-top,
+.fire-video.fire-bottom {
+    left: 0;
+    width: 100vw;
+    height: 34px;
+}
+.fire-video.fire-top {
+    top: 0;
+    transform: rotate(180deg);
+}
+.fire-video.fire-bottom {
+    bottom: 0;
+}
+.fire-video.fire-left,
+.fire-video.fire-right {
+    width: 100vh;
+    height: 34px;
+    transform-origin: top left;
+}
+.fire-video.fire-left {
+    top: 0;
+    left: 34px;
+    transform: rotate(90deg);
+}
+.fire-video.fire-right {
+    top: 100vh;
+    left: calc(100vw - 34px);
+    transform: rotate(-90deg);
+}
+
+
+/* کلید کشویی شب و روز */
+#theme-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.theme-toggle-indicator {
+    position: relative;
+    display: inline-block;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 26px;
+    border-radius: 20px;
+    background: #9b91b8;
+    direction: ltr;
+    transition: background .25s ease;
+}
+
+.theme-toggle-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+    transform: translateX(20px);
+    transition: transform .25s ease;
+    box-shadow: 0 1px 4px #0004;
+}
+
+body.dark .theme-toggle-indicator {
+    background: #7354bd;
+}
+
+body.dark .theme-toggle-knob {
+    transform: translateX(0);
+}
+
+
+
+/* خط خاکستری با پیچک متحرک روی خودش */
+.gray-divider {
+    position: relative;
+    width: 90%;
+    height: 2px;
+    margin: 26px auto;
+    background: #999999;
+    border-radius: 2px;
+    overflow: visible;
+    display: block;
+}
+
+.gray-divider .moving-vine {
+    position: absolute;
+    left: 0;
+    top: -34px;
+    width: 100%;
+    height: 70px;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.gray-divider .vine-track {
+    transform-box: fill-box;
+    animation: vineTravel 12s linear infinite;
+}
+
+@keyframes vineTravel {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@media (max-width: 480px) {
+    .gray-divider .moving-vine {
+        height: 58px;
+        top: -28px;
+    }
+}
+
+
+/* Glossy white square below the moving vine */
+.bubble-card {
+    position: relative;
+    width: min(280px, 78vw);
+    aspect-ratio: 1 / 1;
+    margin: 45px auto 36px;
+    overflow: hidden;
+    border-radius: 30px;
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,0.48),
+        rgba(255,255,255,0.34) 52%,
+        rgba(241,248,255,0.40)
+    );
+    border: 1px solid rgba(255,255,255,0.98);
+    box-shadow:
+        inset 0 3px 9px rgba(255,255,255,1),
+        inset 0 -8px 20px rgba(160,190,215,0.16),
+        0 12px 30px rgba(80,110,140,0.18);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.bubble-card::before,
+.bubble-card::after {
+    content: none;
+}
+
+
+/* First square: AI purchase button */
+.bubble-card.first-bubble {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 22px;
+    box-sizing: border-box;
+}
+
+.bubble-card.first-bubble .ai-bale-title {
+    margin: 0;
+    color: #e02020;
+    font-size: 22px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.bubble-card.first-bubble .ai-bale-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 110px; height: 110px; min-height: 110px;
+    padding: 12px;
+    border-radius: 50%;
+    background: #ff9acb;
+    color: #0876d1;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    box-shadow: 0 5px 14px rgba(210, 90, 150, 0.22);
+    border: 1px solid rgba(255,255,255,0.8);
+    transition: transform 0.2s ease;
+    box-sizing: border-box;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.bubble-card.first-bubble .ai-bale-button:active {
+    transform: scale(0.96);
+}
+
+</style>
+<link rel="stylesheet" href="fire.css">
+</head>
+
+<body>
+
+<video class="fire-video fire-top" src="fire-border.mp4" autoplay muted loop playsinline></video>
+<video class="fire-video fire-bottom" src="fire-border.mp4" autoplay muted loop playsinline></video>
+
+<video class="fire-video fire-right" src="fire-border.mp4" autoplay muted loop playsinline></video>
+
+<button class="menu-toggle" id="menu-toggle" aria-label="باز کردن منو" aria-expanded="false">
+<svg viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 10 C35 2 43 17 27 23 C12 29 17 39 39 35" stroke="#4B35D9" stroke-width="4" stroke-linecap="round"/>
+<path d="M30 27 L40 35 L29 42" stroke="#4B35D9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</button>
+
+<nav class="site-menu" id="site-menu">
+    <button class="theme-option" id="theme-switch" type="button">
+        <span id="theme-label">حالت شب و روز</span>
+        <span class="theme-toggle-indicator" aria-hidden="true">
+            <span class="theme-toggle-knob"></span>
+        </span>
+    </button>
+    <button class="language-open" id="language-open" type="button">
+        🌐 <span id="language-button-label">زبان</span>
+    </button>
+    <div class="language-panel" id="language-panel" aria-hidden="true">
+        <h2 id="language-heading">انتخاب زبان</h2>
+        <div class="language-list" id="language-list"></div>
+        <button class="language-back" id="language-back" type="button">برگشت ↩</button>
+    </div>
+</nav>
+
+<header class="site-header">
+<h1>
+<svg class="diamond" viewBox="0 0 40 40" aria-hidden="true">
+<g fill="#38BDF8" fill-opacity="0.78" stroke="#7650b8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- نمای کلی الماس -->
+    <path d="M20 2 L37 14 L20 38 L3 14 Z"/>
+    <!-- وجه بالایی -->
+    <path d="M3 14 L12 10 L20 2 L28 10 L37 14"/>
+    <path d="M12 10 L20 14 L28 10"/>
+    <path d="M3 14 L20 14 L37 14"/>
+    <path d="M12 10 L12 14 L20 14 L28 14 L28 10"/>
+    <!-- وجه پایینی و عمق الماس -->
+    <path d="M3 14 L12 20 L20 38 L28 20 L37 14"/>
+    <path d="M12 14 L12 20 L20 14 L28 20 L28 14"/>
+    <path d="M12 20 L20 27 L28 20"/>
+    <path d="M20 14 L20 38"/>
+</g>
+</svg>
+<span id="site-title">برنامه نویسی</span>
+<svg class="diamond" viewBox="0 0 40 40" aria-hidden="true">
+<g fill="#38BDF8" fill-opacity="0.78" stroke="#7650b8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- نمای کلی الماس -->
+    <path d="M20 2 L37 14 L20 38 L3 14 Z"/>
+    <!-- وجه بالایی -->
+    <path d="M3 14 L12 10 L20 2 L28 10 L37 14"/>
+    <path d="M12 10 L20 14 L28 10"/>
+    <path d="M3 14 L20 14 L37 14"/>
+    <path d="M12 10 L12 14 L20 14 L28 14 L28 10"/>
+    <!-- وجه پایینی و عمق الماس -->
+    <path d="M3 14 L12 20 L20 38 L28 20 L37 14"/>
+    <path d="M12 14 L12 20 L20 14 L28 20 L28 14"/>
+    <path d="M12 20 L20 27 L28 20"/>
+    <path d="M20 14 L20 38"/>
+</g>
+</svg>
+</h1>
+</header>
+
+<div class="page-divider gray-divider" aria-hidden="true">
+<svg class="moving-vine" viewBox="0 0 620 70" preserveAspectRatio="none">
+<g class="vine-track">
+<g class="vine-copy">
+    <path d="M0 35 C35 8 65 62 100 35 S165 8 200 35 S265 62 300 35 S365 8 400 35 S465 62 500 35 S565 8 620 35"
+          fill="none" stroke="#287A3D" stroke-width="3.5" stroke-linecap="round"/>
+
+    <g fill="#58A85B" stroke="#246B36" stroke-width="1.2">
+        <path d="M48 25 Q30 2 17 12 Q22 32 48 25Z"/>
+        <path d="M82 42 Q98 62 113 51 Q108 34 82 42Z"/>
+        <path d="M150 28 Q132 5 119 16 Q124 35 150 28Z"/>
+        <path d="M184 43 Q200 65 216 52 Q210 35 184 43Z"/>
+        <path d="M252 28 Q235 4 221 15 Q227 34 252 28Z"/>
+        <path d="M284 42 Q301 63 317 51 Q310 34 284 42Z"/>
+        <path d="M354 28 Q337 5 322 16 Q329 35 354 28Z"/>
+        <path d="M384 42 Q402 64 417 51 Q411 34 384 42Z"/>
+        <path d="M455 28 Q437 5 423 16 Q429 35 455 28Z"/>
+        <path d="M485 42 Q503 63 518 51 Q512 34 485 42Z"/>
+        <path d="M555 28 Q538 5 523 16 Q529 35 555 28Z"/>
+        <path d="M585 42 Q602 62 617 51 Q611 34 585 42Z"/>
+    </g>
+
+    <g fill="#F2A5D0" stroke="#A64D85" stroke-width="1">
+        <g transform="translate(125 20)">
+            <circle cy="-7" r="5"/><circle cx="7" cy="-2" r="5"/>
+            <circle cx="4" cy="6" r="5"/><circle cx="-5" cy="6" r="5"/>
+            <circle cx="-8" cy="-2" r="5"/>
+            <circle fill="#FFD45C" cx="0" cy="0" r="3.5"/>
+        </g>
+        <g transform="translate(310 49)">
+            <circle cy="-7" r="5"/><circle cx="7" cy="-2" r="5"/>
+            <circle cx="4" cy="6" r="5"/><circle cx="-5" cy="6" r="5"/>
+            <circle cx="-8" cy="-2" r="5"/>
+            <circle fill="#FFD45C" cx="0" cy="0" r="3.5"/>
+        </g>
+        <g transform="translate(505 20)">
+            <circle cy="-7" r="5"/><circle cx="7" cy="-2" r="5"/>
+            <circle cx="4" cy="6" r="5"/><circle cx="-5" cy="6" r="5"/>
+            <circle cx="-8" cy="-2" r="5"/>
+            <circle fill="#FFD45C" cx="0" cy="0" r="3.5"/>
+        </g>
+        <g transform="translate(220 48)" fill="#38BDF8" stroke="#176B9A" stroke-width="1">
+            <circle cy="-7" r="5"/><circle cx="7" cy="-2" r="5"/>
+            <circle cx="4" cy="6" r="5"/><circle cx="-5" cy="6" r="5"/>
+            <circle cx="-8" cy="-2" r="5"/>
+            <circle fill="#FFD45C" stroke="#B88724" cx="0" cy="0" r="3.5"/>
+        </g>
+        <g transform="translate(410 20)" fill="#38BDF8" stroke="#176B9A" stroke-width="1">
+            <circle cy="-7" r="5"/><circle cx="7" cy="-2" r="5"/>
+            <circle cx="4" cy="6" r="5"/><circle cx="-5" cy="6" r="5"/>
+            <circle cx="-8" cy="-2" r="5"/>
+            <circle fill="#FFD45C" stroke="#B88724" cx="0" cy="0" r="3.5"/>
+        </g>
+    </g>
+</g>
+<g class="vine-copy" transform="translate(620 0)">
+    <path d="M0 35 C35 8 65 62 100 35 S165 8 200 35 S265 62 300 35 S365 8 400 35 S465 62 500 35 S565 8 620 35"
+          fill="none" stroke="#287A3D" stroke-width="3.5" stroke-linecap="round"/>
+    <g fill="#58A85B" stroke="#246B36" stroke-width="1.2">
+        <path d="M48 25 Q30 2 17 12 Q22 32 48 25Z"/>
+        <path d="M82 42 Q98 62 113 51 Q108 34 82 42Z"/>
+        <path d="M150 28 Q132 5 119 16 Q124 35 150 28Z"/>
+        <path d="M184 43 Q200 65 216 52 Q210 35 184 43Z"/>
+        <path d="M252 28 Q235 4 221 15 Q227 34 252 28Z"/>
+        <path d="M284 42 Q301 63 317 51 Q310 34 284 42Z"/>
+        <path d="M354 28 Q337 5 322 16 Q329 35 354 28Z"/>
+        <path d="M384 42 Q402 64 417 51 Q411 34 384 42Z"/>
+        <path d="M455 28 Q437 5 423 16 Q429 35 455 28Z"/>
+        <path d="M485 42 Q503 63 518 51 Q512 34 485 42Z"/>
+        <path d="M555 28 Q538 5 523 16 Q529 35 555 28Z"/>
+        <path d="M585 42 Q602 62 617 51 Q611 34 585 42Z"/>
+    </g>
+    <g fill="#F2A5D0" stroke="#A64D85" stroke-width="1">
+        <g transform="translate(125 20)">
+            <circle cy="-7" r="5"/><circle cx="7" cy="-2" r="5"/>
+            <circle cx="4" cy="6" r="5"/><circle cx="-5" cy="6" r="5"/>
+            <circle cx="-8" cy="-2" r="5"/>
+            <circle fill="#FFD45C" cx="0" cy="0" r="3.5"/>
+        </g>
+        <g transform="translate(310 49)">
+            <circle cy="-7" r="5"/><circle cx="7" cy="-2" r="5"/>
+            <circle cx="4" cy="6" r="5"/><circle cx="-5" cy="6" r="5"/>
+            <circle cx="-8" cy="-2" r="5"/>
+            <circle fill="#FFD45C" cx="0" cy="0" r="3.5"/>
+        </g>
+        <g transform="translate(505 20)">
+            <circle cy="-7" r="5"/><circle cx="7" cy="-2" r="5"/>
+            <circle cx="4" cy="6" r="5"/><circle cx="-5" cy="6" r="5"/>
+            <circle cx="-8" cy="-2" r="5"/>
+            <circle fill="#FFD45C" cx="0" cy="0" r="3.5"/>
+        </g>
+        <g transform="translate(220 48)" fill="#38BDF8" stroke="#176B9A" stroke-width="1">
+            <circle cy="-7" r="5"/><circle cx="7" cy="-2" r="5"/>
+            <circle cx="4" cy="6" r="5"/><circle cx="-5" cy="6" r="5"/>
+            <circle cx="-8" cy="-2" r="5"/>
+            <circle fill="#FFD45C" stroke="#B88724" cx="0" cy="0" r="3.5"/>
+        </g>
+        <g transform="translate(410 20)" fill="#38BDF8" stroke="#176B9A" stroke-width="1">
+            <circle cy="-7" r="5"/><circle cx="7" cy="-2" r="5"/>
+            <circle cx="4" cy="6" r="5"/><circle cx="-5" cy="6" r="5"/>
+            <circle cx="-8" cy="-2" r="5"/>
+            <circle fill="#FFD45C" stroke="#B88724" cx="0" cy="0" r="3.5"/>
+        </g>
+    </g>
+</g>
+</g>
+</svg>
+</div>
+
+<div class="bubble-card first-bubble">
+    <h2 class="ai-bale-title">خرید ساخت هوش مصنوعی بله</h2>
+    <a class="ai-bale-button"
+       href="https://ble.ir/barnamebalebot?start=ai_order"
+       target="_blank"
+       rel="noopener noreferrer">
+       خرید ساخت هوش مصنوعی
+    </a>
+</div>
+<div class="bubble-card" aria-hidden="true" style="margin-top: 24px;"></div>
+
+<main class="page-halves">
+<div class="page-half"></div>
+<div class="page-half"></div>
+</main>
+
+<script>
+const menuButton=document.getElementById("menu-toggle");
+const siteMenu=document.getElementById("site-menu");
+const themeSwitch=document.getElementById("theme-switch");
+const themeLabel=document.getElementById("theme-label");
+const languageOpen=document.getElementById("language-open");
+const languagePanel=document.getElementById("language-panel");
+const languageBack=document.getElementById("language-back");
+const languageHeading=document.getElementById("language-heading");
+const languageList=document.getElementById("language-list");
+const languageButtonLabel=document.getElementById("language-button-label");
+const siteTitle=document.getElementById("site-title");
+
+const translations={
+fa:{name:"فارسی",title:"برنامه نویسی",theme:"حالت شب و روز",language:"زبان",heading:"انتخاب زبان",back:"برگشت ↩"},
+en:{name:"English",title:"Programming",theme:"Night and Day Mode",language:"Language",heading:"Choose Language",back:"Back ↩"},
+ar:{name:"العربية",title:"البرمجة",theme:"الوضع الليلي والنهاري",language:"اللغة",heading:"اختر اللغة",back:"رجوع ↩"},
+tr:{name:"Türkçe",title:"Programlama",theme:"Gece ve Gündüz Modu",language:"Dil",heading:"Dil Seçin",back:"Geri ↩"},
+az:{name:"Azərbaycanca",title:"Proqramlaşdırma",theme:"Gecə və Gündüz rejimi",language:"Dil",heading:"Dil seçin",back:"Geri ↩"},
+ru:{name:"Русский",title:"Программирование",theme:"Ночной и дневной режим",language:"Язык",heading:"Выберите язык",back:"Назад ↩"},
+fr:{name:"Français",title:"Programmation",theme:"Mode nuit et jour",language:"Langue",heading:"Choisir la langue",back:"Retour ↩"},
+de:{name:"Deutsch",title:"Programmierung",theme:"Nacht- und Tagesmodus",language:"Sprache",heading:"Sprache wählen",back:"Zurück ↩"},
+es:{name:"Español",title:"Programación",theme:"Modo noche y día",language:"Idioma",heading:"Elegir idioma",back:"Volver ↩"},
+pt:{name:"Português",title:"Programação",theme:"Modo noite e dia",language:"Idioma",heading:"Escolher idioma",back:"Voltar ↩"},
+it:{name:"Italiano",title:"Programmazione",theme:"Modalità notte e giorno",language:"Lingua",heading:"Scegli la lingua",back:"Indietro ↩"},
+zh:{name:"中文",title:"编程",theme:"夜间与日间模式",language:"语言",heading:"选择语言",back:"返回 ↩"},
+ja:{name:"日本語",title:"プログラミング",theme:"夜と昼のモード",language:"言語",heading:"言語を選択",back:"戻る ↩"},
+ko:{name:"한국어",title:"프로그래밍",theme:"야간 및 주간 모드",language:"언어",heading:"언어 선택",back:"뒤로 ↩"},
+hi:{name:"हिन्दी",title:"प्रोग्रामिंग",theme:"रात और दिन मोड",language:"भाषा",heading:"भाषा चुनें",back:"वापस ↩"}
+};
+
+const rtlLanguages=["fa","ar"];
+
+function setTheme(dark){
+    document.body.classList.toggle("dark",dark);
+    localStorage.setItem("site-theme",dark?"dark":"light");
+}
+
+function renderLanguages(current){
+    languageList.innerHTML="";
+    Object.keys(translations).forEach(code=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="language-choice"+(code===current?" selected":"");
+        button.textContent=translations[code].name;
+        button.addEventListener("click",()=>setLanguage(code));
+        languageList.appendChild(button);
+    });
+}
+
+function setLanguage(code){
+    if(!translations[code])code="fa";
+    const t=translations[code];
+    document.documentElement.lang=code;
+    document.documentElement.dir=rtlLanguages.includes(code)?"rtl":"ltr";
+    siteTitle.textContent=t.title;
+    themeLabel.textContent=t.theme;
+    languageButtonLabel.textContent=t.language;
+    languageHeading.textContent=t.heading;
+    languageBack.textContent=t.back;
+    localStorage.setItem("site-language",code);
+    renderLanguages(code);
+}
+
+menuButton.addEventListener("click",()=>{
+    const opened=siteMenu.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded",opened);
+
+    if(!opened){
+        languagePanel.classList.remove("open");
+        languagePanel.setAttribute("aria-hidden","true");
+    }
+});
+
+themeSwitch.addEventListener("click",()=>{
+    setTheme(!document.body.classList.contains("dark"));
+});
+
+languageOpen.addEventListener("click",()=>{
+    languagePanel.classList.add("open");
+    languagePanel.setAttribute("aria-hidden","false");
+});
+
+languageBack.addEventListener("click",()=>{
+    languagePanel.classList.remove("open");
+    languagePanel.setAttribute("aria-hidden","true");
+});
+
+setTheme(localStorage.getItem("site-theme")==="dark");
+setLanguage(localStorage.getItem("site-language")||"fa");
+</script>
+</body>
+</html>
